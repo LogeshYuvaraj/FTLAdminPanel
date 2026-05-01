@@ -17,6 +17,13 @@
   <link rel="stylesheet" href="../../assets/css/style.css">
   <link rel="shortcut icon" href="../../assets/images/favicon.png" />
 </head>
+<style>
+  label.required::after {
+    content: " *";
+    color: red;
+    font-weight: bold;
+  }
+</style>
 
 <body>
   <div class="container-scroller">
@@ -42,39 +49,59 @@
                     <div class="row">
 
                       <!-- Vendor Details -->
-                      <div class="col-md-6 form-group">
+                      <!-- <div class="col-md-6 form-group">
                         <label>Vendor ID</label>
-                        <input type="text" class="form-control" name="vendor_id" required>
+                        <input type="text" class="form-control form-control-sm" name="vendor_id" required>
+                      </div> -->
+
+                      <div class="col-md-6 form-group">
+                        <label class="required">Vendor Name</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="vendor name" name="vendor_name" required>
                       </div>
 
                       <div class="col-md-6 form-group">
-                        <label>Vendor Name</label>
-                        <input type="text" class="form-control" name="vendor_name" required>
+                        <label class="required">Contact Person Name</label>
+                        <input type="text" class="form-control form-control-sm" placeholder="contact name" name="contact_person_name" required>
                       </div>
 
-                      <div class="col-md-6 form-group">
-                        <label>Contact Person Name</label>
-                        <input type="text" class="form-control" name="contact_person_name" required>
-                      </div>
-
-                      <div class="col-md-6 form-group">
+                      <!-- <div class="col-md-6 form-group">
                         <label>Contact Phone</label>
                         <input type="text" class="form-control" name="contact_phone" required>
+                      </div> -->
+                      <div class="col-md-6 form-group">
+                        <label class="required">Contact Phone</label>
+                        <input
+                          type="text"
+                          class="form-control form-control-sm"
+                          name="contact_phone"
+                          placeholder="Phone number"
+                          maxlength="10"
+                          pattern="[0-9]{10}"
+                          inputmode="numeric"
+                          required
+                          oninput="this.value=this.value.replace(/[^0-9]/g,'')">
                       </div>
 
+
                       <div class="col-md-6 form-group">
-                        <label>Email</label>
-                        <input type="email" class="form-control" name="email">
+                        <label class="required">Email</label>
+                        <input type="email" class="form-control form-control-sm" required placeholder="email" name="email">
                       </div>
 
                       <div class="col-md-6 form-group">
                         <label>GST Number</label>
-                        <input type="text" class="form-control" name="gst_number">
+                        <input type="text" class="form-control form-control-sm" placeholder="gst number" name="gst_number">
                       </div>
-
+                      <div class="col-md-6 form-group">
+                        <label class="required">Create User</label>
+                        <select name="is_user" class="form-control form-control-sm" required>
+                          <option value="0">Vendor Only</option>
+                          <option value="1">Vendor + User</option>
+                        </select>
+                      </div>
                       <div class="col-md-12 form-group">
                         <label>Registered Address</label>
-                        <textarea class="form-control" name="registered_address" rows="3"></textarea>
+                        <textarea class="form-control form-control-sm" name="registered_address" placeholder="Address" rows="3"></textarea>
                       </div>
 
                       <!-- Bank Details -->
@@ -84,27 +111,27 @@
 
                       <div class="col-md-6 form-group">
                         <label>Account Number</label>
-                        <input type="text" class="form-control" name="account_number">
+                        <input type="text" class="form-control form-control-sm" placeholder="Account number" name="account_number">
                       </div>
 
                       <div class="col-md-6 form-group">
                         <label>Account Holder Name</label>
-                        <input type="text" class="form-control" name="account_holder_name">
+                        <input type="text" class="form-control form-control-sm" placeholder="Account Holder Nsme" name="account_holder_name">
                       </div>
 
                       <div class="col-md-4 form-group">
                         <label>IFSC Code</label>
-                        <input type="text" class="form-control" name="ifsc_code">
+                        <input type="text" class="form-control form-control-sm" placeholder="ifsc code" name="ifsc_code">
                       </div>
 
                       <div class="col-md-4 form-group">
                         <label>Bank Name</label>
-                        <input type="text" class="form-control" name="bank_name">
+                        <input type="text" class="form-control form-control-sm" placeholder="Bank Name" name="bank_name">
                       </div>
 
                       <div class="col-md-4 form-group">
                         <label>Branch Name</label>
-                        <input type="text" class="form-control" name="branch_name">
+                        <input type="text" class="form-control form-control-sm" placeholder="Branch Name" name="branch_name">
                       </div>
 
                     </div>
@@ -148,10 +175,12 @@
           headers: {
             'X-CSRF-TOKEN': document
               .querySelector('meta[name="csrf-token"]')
-              .getAttribute('content')
+              .getAttribute('content'),
+            'Accept': 'application/json'
           },
           body: formData
         });
+
 
         const result = await response.json();
 

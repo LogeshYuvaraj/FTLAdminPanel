@@ -124,5 +124,165 @@
   var tooltipList = tooltipTriggerList.map(function (tooltipTriggerEl) {
     return new bootstrap.Tooltip(tooltipTriggerEl)
   })
-  
+
+function setHeaders(type) {
+    const headers = {
+        orders: [
+            'Customer', 'Mobile', 'Receiver', 'Receiver Mobile',
+            'Pickup', 'Drop', 'Order Type', 'Vehicle', 'Total'
+        ],
+        drivers: [
+            'Driver Name', 'Mobile', 'Email', 'Username',
+            'City', 'Online', 'Verification', 'Vehicle Type', 'Vehicle No'
+        ],
+        customers: [
+            'Customer Name', 'Mobile', 'Email', 'Balance',
+            'Role', 'Active', 'Created At', '-', '-'
+        ]
+    };
+ 
+    $('#productTable thead tr:first th').each(function (i) {
+        $(this).text(headers[type][i] ?? '-');
+    });
+}
+var table = $('#productTable').DataTable({
+    paging: true,
+    searching: true,
+    ordering: true,
+    info: true,
+    lengthChange: false,
+    pageLength: 20
+});
+$('.dashboard-card').on('click', function (e) {
+        e.preventDefault();   // 🚨 VERY IMPORTANT
+        e.stopPropagation();
+       
+        let type = $(this).data('type');
+
+        $.ajax({
+            url: window.routes.dashboardFetch,
+            type: "GET",
+            data: { type: type },
+            success: function (res) {
+
+                table.clear();
+
+                // ORDERS & OUTSTATION
+                if (type === 'orders' || type === 'outstation') {
+                    res.data.forEach(o => {
+                        table.row.add([
+                            (o.first_name ?? '-') + ' ' + (o.last_name ?? ''),
+                            o.mobile_number ?? '-',
+                            o.dropreceivername ?? '-',
+                            o.dropreceiverphone ?? '-',
+                            o.pickupFullAddress ?? '-',
+                            o.dropoffFullAddress ?? '-',
+                            o.typeOfOrder ?? '-',
+                            o.vehicle ?? '-',
+                            '₹' + (o.totalPrice ?? 0)
+                        ]);
+                    });
+                }
+
+                // DRIVERS
+                else if (type === 'drivers') {
+                    res.data.forEach(d => {
+                        table.row.add([
+                            d.first_name + ' ' + (d.last_name ?? ''),
+                            d.mobile_number ?? '-',
+                            d.email ?? '-',
+                            d.username ?? '-',
+                            d.city_of_operation ?? '-',
+                            d.is_online ? 'Online' : 'Offline',
+                            d.verification_status ?? '-',
+                            d.vehicleType ?? '-',
+                            d.vehicleNumber ?? '-'
+                        ]);
+                    });
+                }
+
+                // CUSTOMERS
+                else if (type === 'customers') {
+                    res.data.forEach(c => {
+                        table.row.add([
+                            c.first_name + ' ' + (c.last_name ?? ''),
+                            c.mobile_number ?? '-',
+                            c.email ?? '-',
+                            '₹' + c.balance,
+                            c.user_role ?? '-',
+                            c.is_active ? 'Yes' : 'No',
+                            c.created_at ?? '-',
+                            '-', '-'
+                        ]);
+                    });
+                }
+
+                table.draw();
+
+                // Optional smooth scroll
+                document.getElementById('customerlistoption')
+                    .scrollIntoView({ behavior: 'smooth' });
+            }
+        });
+    });
+
 })(jQuery);
+
+$(document).ready(function () {
+
+    $('.dashboard-card').on('click', function () {
+    
+        let type = $(this).data('type');
+
+        $.ajax({
+            url: "{{ route('dashboard.fetch') }}",
+            type: "GET",
+            data: { type: type },
+            beforeSend: function () {
+                // Optional loader
+                console.log('Loading ' + type + ' data...');
+            },
+            success: function (response) {
+
+                if (response.success) {
+                    renderTable(response.data);
+                }
+            },
+            error: function (xhr) {
+                console.error(xhr.responseText);
+            }
+        });
+    });
+
+    function renderTable(data) {
+
+        let rows = '';
+
+        if (data.length === 0) {
+            rows = `<tr>
+                        <td colspan="9" class="text-center text-muted">
+                            No data found
+                        </td>
+                    </tr>`;
+        } else {
+            data.forEach(item => {
+                rows += `
+                    <tr>
+                        <td>${item.first_name ?? '-'} ${item.last_name ?? ''}</td>
+                        <td>${item.mobile_number ?? '-'}</td>
+                        <td>${item.dropreceivername ?? '-'}</td>
+                        <td>${item.dropreceiverphone ?? '-'}</td>
+                        <td>${item.pickupFullAddress ?? '-'}</td>
+                        <td>${item.dropoffFullAddress ?? '-'}</td>
+                        <td>${item.typeOfOrder ?? '-'}</td>
+                        <td>-</td>
+                        <td>₹${parseFloat(item.totalPrice ?? 0).toFixed(2)}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        $('#productTable tbody').html(rows);
+    }
+
+});
